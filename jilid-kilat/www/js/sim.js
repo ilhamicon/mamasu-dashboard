@@ -48,11 +48,11 @@
     const k = Object.keys(kumpulan), lalu = S.kjLalu.filter(x => k.includes(x)).slice(-2), x = pilih(S, k.filter(x => !lalu.includes(x)));
     S.kjLalu.push(x); if (S.kjLalu.length > 12) S.kjLalu.shift(); return x;
   }
-  function rencana(S) { // dipanggil saat layar pagi dibuka, aman dipanggil berulang
-    if (S.kj && S.kj.day === S.day) return S.kj;
-    const kj = S.kj = { day: S.day, pagi: null, siang: null };
-    if (S.day === 4 || S.day >= 6) kj.pagi = { k: undi(S, D.PAGI_ACAK), pilih: 0 };
-    if (S.day === 3 || S.day >= 5) {
+  function rencana(S) { // rencana hari ini, atau hari berikutnya kalau kios sudah tutup. Aman dipanggil berulang.
+    const day = S.day + (S.fase === 'tutup' ? 1 : 0); if (S.kj && S.kj.day === day) return S.kj;
+    const kj = S.kj = { day, pagi: null, siang: null };
+    if (day === 4 || day >= 6) kj.pagi = { k: undi(S, D.PAGI_ACAK), pilih: 0 };
+    if (day === 3 || day >= 5) {
       const n = 160 + 40 * int(S, 0, 2); kj.siang = { k: undi(S, D.SIANG_ACAK), st: 'nanti', t: 50 + rnd(S) * 35, pilih: 0 };
       if (kj.siang.k === 'borongan') Object.assign(kj.siang, { n, u: n * 450 });
     }
@@ -215,7 +215,7 @@
     if (jilid) { c.cacat = 0; if (terima) keBayar(S, c); else { c.st = 'finishing'; c.hit = 0; c.sendiri = 1; } }
     else if (terima) { c.salah = 0; if (c.fin) c.st = 'finishing'; else keBayar(S, c); }
     else { S.hari.buang += lembar(c.opt); c.st = 'baru'; c.salah = 0; cetakPasti(S, c, c, 0); }
-    return { cacat, terima: !!terima };
+    catat(S, 'dicek', { cacat: cacat ? 1 : 0, terima: terima ? 1 : 0, nama: c.nama }); return { cacat, terima: !!terima };
   }
   const salahRate = S => Math.max(.1, .3 - S.opr.ahli * .02); // operator belajar dari kesalahan yang kamu tangkap
   function setelanOperator(S, c) {
@@ -244,7 +244,7 @@
     if (pagiIni(S, 'pesaing') && pagiPilih(S)) c.total = Math.ceil(c.total * .85 / 500) * 500;
     c.tawar = pagiIni(S, 'tawar') && !c.diskon && c.total >= 4000 && rnd(S) < .45 ? Math.ceil(c.total * .7 / 500) * 500 : 0;
     c.atk = 0; if (S.up.etalase && rnd(S) < .45) { c.atk = pilih(S, [2000, 3000, 3500, 5000]); c.total += c.atk; if (c.tawar) c.tawar += c.atk; }
-    c.st = 'bayar'; c.qr = S.up.qr && rnd(S) < .6 ? 1 : 0; uangnya(S, c);
+    c.st = 'bayar'; c.qr = S.up.qr && rnd(S) < .4 ? 1 : 0; uangnya(S, c);
   }
   function uangnya(S, c) {
     if (c.qr) { c.bayar = c.total; return; }
@@ -258,7 +258,7 @@
     c.tawar = 0; if (tenang(c)) return { ok: 1, penuh: 1 };
     pergi(S, c); return { pergi: 1 };
   }
-  const tenang = c => c.sabar / c.max > .5;
+  const tenang = c => c.sabar / c.max > .55; // sama dengan batas wajah tersenyum di tampilan
   /* kembali = jumlah uang yang diberikan pemain. */
   function bayar(S, id, kembali) {
     const c = cari(S, id); if (!c || c.st !== 'bayar' || c.tawar) return { err: 'st' };
@@ -268,7 +268,7 @@
     const h = harga(c), jual = c.total - c.atk;
     const porsiFin = h.total ? Math.round(jual * h.fin / h.total) : 0;
     let tip = 0;
-    if (rapi) tip = (c.buru ? Math.round(jual * .3 / 500) * 500 : sisa > .6 ? 1000 : 0) * (S.up.cat ? 2 : 1) + (c.grup ? 3000 : 0);
+    if (rapi) tip = (c.buru ? Math.round(jual * .3 / 500) * 500 : sisa > .6 ? 1000 : 0) * (S.up.cat ? 2 : 1) + (c.grup ? 3000 : 0) + (c.sempurna ? 500 : 0);
     S.kas += c.total - lebih + tip;
     S.hari.cetak += jual - porsiFin; S.hari.jilid += porsiFin; S.hari.atk += c.atk; S.hari.tip += tip; S.hari.lebih += lebih;
     S.hari.sisa += Math.max(0, sisa); S.hari.layan++; S.stat.layan++; if (rapi) { S.hari.rapi++; S.stat.rapi++; }
@@ -335,7 +335,7 @@
         }
         const f = 1 + (S.rep - 3) * .13 + (S.up.plang ? .18 : 0) + Math.min(S.day - 1, 4) * .06;
         const cuaca = pagiIni(S, 'hujan') ? (S.t < 68 ? .6 : S.t < 130 ? 1.4 : 1) : pagiIni(S, 'pesaing') ? (pagiPilih(S) ? 1.15 : .75) : 1;
-        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .9, 3: .75, 4: .85, 6: .75 }[S.day] || 1) * (.7 + rnd(S) * .6);
+        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7 }[S.day] || 1) * (.7 + rnd(S) * .6);
       }
       if (S.grup && S.grup.n && S.t >= S.grup.t && datang(S, null, S.grup)) { S.grup.n--; S.grup.t = S.t + S.grup.jeda; }
       if (S.luar && slotKosong(S) >= 0 && datang(S)) { // yang sudah lama menunggu di luar masuk dengan kesabaran yang sudah berkurang
@@ -353,7 +353,7 @@
       const c = m.cid && cari(S, m.cid); if (!c || c.st !== 'cetak') continue;
       c.prog += dt * laju * (c.opt.warna ? .45 : 1) / c.muka;
       if (c.macetDi && c.prog >= c.macetDi) { c.st = 'macet'; catat(S, 'macet', { id: c.id }); }
-      else if (c.prog >= 1) { m.cid = 0; catat(S, 'jadi', { id: c.id }); lanjut(S, c); }
+      else if (c.prog >= 1) { m.cid = 0; if (!c.salah || c.oleh) catat(S, 'jadi', { id: c.id }); lanjut(S, c); }
     }
     isiMesin(S);
     for (const c of S.cust.slice()) {

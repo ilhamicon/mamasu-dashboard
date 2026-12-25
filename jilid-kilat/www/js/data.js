@@ -52,7 +52,7 @@
     1: { j: 'Hari pertama', i: 'Kios fotokopi peninggalan Bude ini sudah lama tutup. Mesinnya masih hidup, kampus di seberang masih ramai. Baca nota, atur mesin, lalu beri kembalian yang pas.', b: 'Pelanggan pertama akan dipandu.' },
     2: { j: 'Kertas F4 dan staples', i: 'Hari ini ada pesanan surat ukuran F4 dan makalah yang harus distaples. Mesin tua ini juga mulai suka menelan kertas.', b: 'Kertas macet: tarik pelan. Terlalu cepat, sobek.' },
     3: { j: 'Bolak-balik dan jilid lakban', i: 'Cetak bolak-balik menghemat kertas, tapi salah setel berarti cetak ulang. Jilid lakban sudah bisa dikerjakan.', b: 'Pelanggan berpita merah sedang buru-buru dan memberi tip.' },
-    4: { j: 'Laminating', i: 'Alat laminating Bude ketemu di lemari. Tahan tombolnya, lepas saat panasnya pas.', b: 'Kewalahan? Operator bisa dipekerjakan di halaman toko. Ia cepat, tapi hasilnya perlu kamu periksa.' },
+    4: { j: 'Laminating', i: 'Alat laminating Bude ketemu di lemari. Tahan tombolnya, lepas saat panasnya pas.', b: 'Kewalahan? Operator bisa dipekerjakan saat belanja malam. Ia cepat, tapi hasilnya perlu kamu periksa.' },
     5: { j: 'Cetak warna', i: 'Brosur dan poster sekarang bisa warna. Bayarannya bagus, tonernya boros.', b: 'Beberapa pelanggan suka meralat pesanan sebelum dicetak. Lihat notanya lagi.' },
     6: { j: 'Pekan sidang', i: 'Skripsi masuk hari ini: tebal, hard cover, dan semuanya mepet jam sidang.', b: 'Pilih siapa yang dilayani dulu. Mesin bisa jalan sambil kamu menjilid.' },
     7: { j: 'Kabar menyebar', i: 'Nama kios mulai disebut di grup kelas. Kios sebelah juga sedang dijual.', b: 'Setelah hari ini kamu tetap bisa lanjut main tanpa batas.' }
@@ -65,7 +65,7 @@
   ];
   const NAIK = [
     { k: 'kursi', n: 'Kursi tunggu', h: 60000, d: 'Pelanggan 15% lebih sabar.' },
-    { k: 'qr', n: 'Bayar pakai kode QR', h: 50000, d: 'Lebih dari separuh pelanggan bayar pas, tanpa kembalian.' },
+    { k: 'qr', n: 'Bayar pakai kode QR', h: 50000, d: 'Sekitar 4 dari 10 pelanggan bayar pas, jadi antrean lebih cepat.' },
     { k: 'plang', n: 'Plang lampu', h: 75000, d: 'Pelanggan datang 18% lebih sering. Pasang kalau antreanmu sering kosong.' },
     { k: 'kipas', n: 'Kipas angin', h: 90000, d: 'Pelanggan 20% lebih sabar.' },
     { k: 'cat', n: 'Cat baru dan lampu hias', h: 120000, d: 'Tip untuk kerja rapi naik dua kali lipat.' },
@@ -79,7 +79,7 @@
   const PAGI_ACAK = {
     hujan: { j: 'Hujan sejak subuh', i: 'Pagi akan sepi. Begitu reda sekitar jam setengah dua belas, semua orang keluar bersamaan. Kertas lembap juga lebih gampang macet.', pilih: ['Biarkan', 'Pasang terpal'], h: 15000, d: ['Gratis.', 'Rp15.000. Pelanggan 15% lebih sabar, kertas tetap kering.'] },
     pesaing: { j: 'Kios seberang banting harga', i: 'Ada spanduk "fotokopi termurah" di seberang jalan.', pilih: ['Harga tetap', 'Ikut turunkan harga'], h: 0, d: ['Pelanggan berkurang sekitar seperempat.', 'Pemasukan per pelanggan turun 15%, tapi lebih ramai.'] },
-    tawar: { j: 'Tanggal tua', i: 'Dompet sedang tipis. Banyak yang akan menawar waktu membayar.', b: 'Lihat bar kesabarannya. Yang masih tenang mau bayar penuh. Yang sudah gelisah pergi kalau ditolak.' },
+    tawar: { j: 'Tanggal tua', i: 'Dompet sedang tipis. Banyak yang akan menawar waktu membayar.', b: 'Lihat wajahnya. Yang masih tersenyum mau bayar penuh. Yang sudah tidak tersenyum pergi kalau ditolak.' },
     rewel: { j: 'Mesin rewel', i: 'Dari tadi mesinnya bunyi aneh dan jalannya lebih pelan. Hari ini kertas akan sering macet.', pilih: ['Nekat saja', 'Panggil teknisi'], h: 35000, d: ['Gratis, siap-siap menarik kertas.', 'Rp35.000. Mesin normal seharian.'] }
   };
   const SIANG_ACAK = {
@@ -90,6 +90,6 @@
   };
   const STOK = { A4: { n: 'Kertas A4', isi: 100, h: 9000 }, F4: { n: 'Kertas F4', isi: 100, h: 11000 }, toner: { n: 'Toner', isi: 50, h: 30000 } };
   const UANG = [500, 1000, 2000, 5000, 10000, 20000, 50000];
-  const SEWA = 30000, UPAH = 45000, LAMA = 180;
+  const SEWA = 30000, UPAH = 30000, LAMA = 180;
   return { HARGA, BAHAN, FIN, DOK, SAPA, NAMA, TOKOH, CERITA, PAGI, TARGET, NAIK, CABANG, PAGI_ACAK, SIANG_ACAK, STOK, UANG, SEWA, UPAH, LAMA };
 });
