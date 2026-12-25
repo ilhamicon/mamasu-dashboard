@@ -65,7 +65,7 @@
   <path d="M116 58h26l4 7h-30z" fill="#b9b2ab"/><g class="keluar"><path d="M112 50h26v9h-26z" fill="#fff" stroke="#c9c4cf"/></g></svg>`;
 
   /* Kios tampak depan. Berubah sesuai peningkatan yang dimiliki. viewBox 0 0 400 250 */
-  function kios(up, cabang, judul) {
+  function kios(up, cabang, judul, hias) {
     const c1 = up.cat ? '#e5533d' : '#b98d78', c2 = up.cat ? '#b93a28' : '#96705e', dd = up.cat ? '#ffeec2' : '#ddceb4';
     let s = `<rect x="-700" y="-900" width="1800" height="1150" fill="#7fd3dc"/><path d="M-700 110Q-500 70 -330 104T0 120Q60 92 130 112T280 100T400 112Q560 84 720 108T1100 100V250H-700Z" fill="#a9d9c0"/><circle cx="346" cy="40" r="20" fill="#fff6d6"/><g fill="#fff" opacity=".9"><path d="M24 46q3-14 18-12q8-14 24-5q16-2 15 17z"/></g>
     <path d="M-700 206h1800v44H-700z" fill="#8c8794"/><path d="M-700 200h1800v10H-700z" fill="#e9d3ad"/>`;
@@ -90,9 +90,17 @@
     if (up.plang) s += `<g class="n-plang" fill="#fff">${[62, 86, 110, 134, 158, 182, 206, 230].map(x => `<circle cx="${x + 6}" cy="14" r="3.4"/><circle cx="${x + 6}" cy="56" r="3.4"/>`).join('')}</g>`;
     if (up.cat) s += `<g class="n-cat"><path d="M36 92q29 16 58 0t58 0t58 0t58 0" fill="none" stroke="#2a1f3d" stroke-width="1.4"/><g fill="#fff3a8">${[50, 65, 80, 108, 123, 138, 166, 181, 196, 224, 239, 254].map(x => `<circle cx="${x}" cy="${x % 58 > 40 || x % 58 < 12 ? 98 : 100}" r="3"/>`).join('')}</g></g>`;
     if (up.kursi) s += [8, 266].map(x => `<g class="n-kursi"><g transform="translate(${x} 176)"><path d="M2 0h20v14H2z" fill="#1f6fd1"/><path d="M0 14h24v5H0z" fill="#174f96"/><path d="M2 19h3v13H2zM19 19h3v13h-3z" fill="#174f96"/></g></g>`).join('');
+    const H = [
+      [294, 370].map(x => `<g transform="translate(${x} 176)"><path d="M2 14h18l-3 16H5z" fill="#b5532d"/><path d="M0 12h22v5H0z" fill="#d2703f"/><path d="M11 12Q2 8 3 0q8 1 8 9q0-9 9-10q1 9-9 13z" fill="#3f9a5b"/><circle cx="6" cy="-1" r="4" fill="#f06d9b"/><circle cx="17" cy="-2" r="4" fill="#ffd84d"/></g>`).join(''),
+      '<path d="M324 176h26l4 30h-34z" fill="#2a1f3d"/><path d="M328 180h18l3 21h-24z" fill="#fff8e6"/><path d="M330 185h13M330 190h15M329 195h11" stroke="#d2352b" stroke-width="2"/>',
+      [[279, '#d2352b'], [391, '#1f6fd1']].map(([x, w], i) => `<g${i ? ' transform="translate(785 0) scale(-1 1)"' : ''}><path d="M${x} 36h3v168h-3z" fill="#5b4a3a"/><path d="M${x + 3} 40q14 6 5 24q-7 18 4 36l-9 14z" fill="${w}"/><path d="M${x + 3} 60q6 2 7 8l-7 14z" fill="#ffd84d"/></g>`).join(''),
+      '<path d="M312 128h48v20h-48z" rx="4" fill="#2a1f3d"/><path d="M314 130h44v16h-44z" fill="none" stroke="#ff8fb3" stroke-width="2"/><text x="336" y="143" font-size="13" text-anchor="middle" fill="#ffd3e0" font-family="Lilita One,sans-serif">BUKA</text>',
+      '<path d="M242 0l5.500 11.500 12.500 1.500-9.300 8.600 2.500 12.400-11.200-6.200-11.200 6.200 2.500-12.400-9.300-8.600 12.500-1.500z" fill="#ffd84d" stroke="#2a1f3d" stroke-width="2" stroke-linejoin="round"/>'
+    ];
+    for (let i = 0; i < Math.min(hias || 0, H.length); i++) s += `<g class="${i === hias - 1 ? 'n-hiasan' : ''}">${H[i]}</g>`;
     if (judul) s += '<g fill="#fff" opacity=".9"><path d="M176 -62q4-20 26-16q12-20 34-7q24-3 21 23z"/><path d="M30 -112q3-14 18-12q8-14 24-5q16-2 15 17z"/></g>' +
       [[30, 'ratri', 0], [116, 'dimas', 0], [200, 'wignyo', 1]].map(([x, k, m]) => orang(root.Data.TOKOH[k].rupa, m).replace('<svg', `<svg x="${x}" y="152" width="76" height="100"`)).join('');
-    return `<svg viewBox="${judul ? '14 -150 276 400' : '0 0 400 250'}" preserveAspectRatio="xMidYMax ${judul ? 'meet' : 'slice'}" role="img" aria-label="Kios Jilid Kilat tampak depan">${s}</svg>`;
+    return `<svg viewBox="${judul ? '14 -150 276 400' : '0 0 400 250'}" preserveAspectRatio="${judul ? 'xMidYMax meet' : 'xMidYMin slice'}" role="img" aria-label="Kios Jilid Kilat tampak depan">${s}</svg>`;
   }
 
   const IK = {

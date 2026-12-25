@@ -19,16 +19,19 @@
     return {
       v: 1, r: seed | 0, day: 1, fase: 'pagi', t: 0, kas: 150000, rep: 3, stok: { A4: 250, F4: 0 }, toner: 100,
       up: {}, opr: { on: false, tugas: 'mesin', cd: 0, ahli: 0 }, mesin: [{ cid: 0 }], cust: [], luar: 0, luarT: [], next: 1.5, nid: 1,
-      cerita: [], hari: hariBaru(), kj: null, kjLalu: [], ramai: 1, arah: 0, borong: null, kucing: null, grup: null, flag: {}, riwayat: [], santai: false, auto: false, cabang: false, ev: [],
+      cerita: [], hari: hariBaru(), kj: null, kjLalu: [], ramai: 1, arah: 0, borong: null, kucing: null, grup: null, tg: null, hias: 0, flag: {}, riwayat: [], santai: false, auto: false, cabang: false, ev: [],
       stat: { layan: 0, pergi: 0, urung: 0, rapi: 0, main: 0 }
     };
   }
   function hariBaru() { return { cetak: 0, jilid: 0, tip: 0, atk: 0, hadiah: 0, stok: 0, bahan: 0, sewa: 0, upah: 0, lain: 0, tangkap: 0, lolos: 0, sisa: 0, layan: 0, rapi: 0, pergi: 0, urung: 0, buang: 0, lebih: 0, selesai: false }; }
 
-  // Setelah pekan pertama, target mengikuti kecepatan pemain sendiri: sedikit di atas rata-rata tiga hari terakhir.
+  // Setelah pekan pertama, target mengikuti rata-rata tiga hari terakhir, dan lebih ringan bila kejadian paginya memangkas pengunjung.
+  // Dikunci saat kios buka (S.tg), karena rencana besok sudah dibuat ketika layar tutup kas tampil.
   function target(S) {
+    if (S.tg && S.tg.d === S.day) return S.tg.g;
     if (S.day <= D.TARGET.length) return D.TARGET[S.day - 1];
-    const a = S.riwayat.filter(x => x.d < S.day).slice(-3), n = clamp(Math.round(a.reduce((x, y) => x + y.layan, 0) / Math.max(1, a.length)) + 1, 8, 40);
+    const a = S.riwayat.filter(x => x.d < S.day).slice(-3), f = pagiIni(S, 'pesaing') && !pagiPilih(S) ? .75 : pagiIni(S, 'hujan') ? .88 : .97;
+    const n = clamp(Math.round(a.reduce((x, y) => x + y.layan, 0) / Math.max(1, a.length) * f), 6, 40);
     return { t: 'Layani ' + n + ' pelanggan', k: 'layan', n, h: 30000 };
   }
   const lembar = (o) => (o.sisi === 2 ? Math.ceil(o.hal / 2) : o.hal) * o.rang;
@@ -68,16 +71,15 @@
     const x = D.SIANG_ACAK[g.k]; p = p ? 1 : 0; if (p && S.kas < x.h) return false;
     g.st = 'jalan'; g.pilih = p; if (p) { S.kas -= x.h; S.hari.lain += x.h; }
     if (g.k === 'lampu' && !p) g.sampai = S.t + 25;
-    if (g.k === 'borongan' && p) S.borong = { sisa: g.n, total: g.n, u: g.u };
+    if (g.k === 'borongan' && p) S.borong = { sisa: g.n, total: g.n, u: g.u, b: g.b };
     if (g.k === 'kucing' && !p) S.kucing = { sisa: 6, lagi: 2, t: 0 };
     if (g.k === 'rombongan') { const [o, a] = pesananAcak(S, D.DOK.filter(d => d.dari <= Math.min(S.day, 3) && d.k !== 'undangan')); S.grup = { n: 5, t: S.t, jeda: p ? .7 : 18, tip: p, o, a }; }
     return true;
   }
   function usir(S) { if (!S.kucing || S.kucing.sisa <= 0) return false; if (--S.kucing.sisa === 0) S.kucing.t = S.t + 28; return true; }
-  const BATCH = 40;
   function cetakBorong(S, i) {
     const m = S.mesin[i]; if (!S.borong || S.borong.sisa <= 0 || !m || m.cid || terhalang(S, m) || S.t >= D.LAMA) return { err: 'st' };
-    const n = Math.min(BATCH, S.borong.sisa), o = { hal: n, rang: 1, sisi: 1, warna: 0 };
+    const n = Math.min(S.borong.b || 40, S.borong.sisa), o = { hal: n, rang: 1, sisi: 1, warna: 0 };
     if (S.stok.A4 < n) return { err: 'kertas', jenis: 'A4', kurang: n - S.stok.A4 };
     if (bukaToner(S) && S.toner < pakaiToner(o)) return { err: 'toner', kurang: pakaiToner(o) - S.toner };
     S.stok.A4 -= n; if (bukaToner(S)) S.toner = Math.max(0, S.toner - pakaiToner(o));
@@ -97,7 +99,9 @@
     S.hari.stok = S.belanja || 0; S.belanja = 0; // belanja malam dibebankan ke hari pemakaiannya
     S.mesin = [{ cid: 0 }]; if (S.up.mesin2) S.mesin.push({ cid: 0 });
     S.cerita = (D.CERITA[S.day] || []).map((c, i) => ({ d: S.day, i, t: c.t }));
-    S.opr.cd = 2; S.borong = S.kucing = S.grup = null; rencana(S);
+    S.opr.cd = 2; S.borong = S.kucing = S.grup = S.tg = null; rencana(S); S.tg = { d: S.day, g: target(S) };
+    const g = S.kj.siang; // kios yang sudah besar mendapat borongan yang juga besar, dengan harga grosir
+    if (g && g.k === 'borongan' && !g.b) { g.b = 40; if (S.up.mesin2 && S.up.cepat) { g.b = 80; g.n = Math.round(g.n * 2.4 / 80) * 80; g.u = g.n * 220; } }
     if (S.kj.pagi && S.kj.pagi.pilih) { const h = D.PAGI_ACAK[S.kj.pagi.k].h || 0; S.kas -= h; S.hari.lain += h; }
     if (S.opr.on) { S.kas -= D.UPAH; S.hari.upah = D.UPAH; }
   }
@@ -139,6 +143,7 @@
     const d = terbaru.length && S.day > 1 && rnd(S) < .4 ? pilih(S, terbaru) : pilih(S, pool);
     const o = { dok: d.n, hal: int(S, d.hal[0], d.hal[1]), rang: int(S, d.rang[0], d.rang[1]), kertas: d.kertas || 'A4', sisi: 1, warna: d.warna ? 1 : 0, fin: null };
     if (S.day >= 3 && d.bolak && rnd(S) < d.bolak) o.sisi = 2;
+    if (S.up.plang && rnd(S) < .35) o.rang += o.rang > 5 ? int(S, 2, 5) : 1; // plang menarik pesanan yang lebih besar
     if (d.fin) { const f = d.fin.filter(x => S.day >= { staples: 2, lakban: 3, laminating: 4, hard: 6 }[x]); if (f.length) o.fin = pilih(S, f); }
     return [o, pilih(S, d.alasan)];
   }
@@ -209,7 +214,7 @@
   function periksa(S, id, terima) {
     const c = cari(S, id); if (!c || c.st !== 'periksa') return null;
     const jilid = c.cek === 'jilid', cacat = !!(jilid ? c.cacat : c.salah);
-    if (terima && cacat) { c.diskon = 1; S.hari.lolos++; S.rep = clamp(S.rep - .1, 1, 5); }
+    if (terima && cacat) { c.diskon = 1; S.hari.lolos++; S.rep = clamp(S.rep - .25, 1, 5); }
     if (!terima && cacat) { S.hari.tangkap++; S.opr.ahli++; }
     c.cek = 0; c.oleh = 0;
     if (jilid) { c.cacat = 0; if (terima) keBayar(S, c); else { c.st = 'finishing'; c.hit = 0; c.sendiri = 1; } }
@@ -256,7 +261,7 @@
     const c = cari(S, id); if (!c || c.st !== 'bayar' || !c.tawar) return null;
     if (ya) { c.total = c.tawar; c.tawar = 0; uangnya(S, c); S.rep = clamp(S.rep + .04, 1, 5); return { ok: 1 }; }
     c.tawar = 0; if (tenang(c)) return { ok: 1, penuh: 1 };
-    pergi(S, c); return { pergi: 1 };
+    pergi(S, c, 1); return { pergi: 1 };
   }
   const tenang = c => c.sabar / c.max > .55; // sama dengan batas wajah tersenyum di tampilan
   /* kembali = jumlah uang yang diberikan pemain. */
@@ -264,7 +269,7 @@
     const c = cari(S, id); if (!c || c.st !== 'bayar' || c.tawar) return { err: 'st' };
     const harus = c.bayar - c.total;
     if (kembali < harus) { c.sabar = Math.min(c.sabar, Math.max(1, c.sabar - 5)); c.meleset++; catat(S, 'kurang', { id, n: harus - kembali }); return { err: 'kurang', n: harus - kembali }; }
-    const lebih = kembali - harus, sisa = c.sabar / c.max, rapi = !c.meleset && !c.diskon && sisa > .3;
+    const lebih = kembali - harus, sisa = c.sabar / c.max, rapi = !c.meleset && !c.diskon && !lebih && sisa > .3;
     const h = harga(c), jual = c.total - c.atk;
     const porsiFin = h.total ? Math.round(jual * h.fin / h.total) : 0;
     let tip = 0;
@@ -283,10 +288,10 @@
   }
   function buang(S, id) { S.cust = S.cust.filter(c => c.id !== id); const m = mesinnya(S, id); if (m) m.cid = 0; isiMesin(S); }
 
-  function pergi(S, c) {
+  function pergi(S, c, tolak) { // tolak = batal karena tawarannya ditolak, bukan karena kehabisan sabar
     if (c.opt) S.hari.buang += lembar(c.opt);
     if (c.sidang) S.flag.ratri = 'undur';
-    S.hari.pergi++; S.stat.pergi++; S.rep = clamp(S.rep - .22, 1, 5); catat(S, 'pergi', { id: c.id, nama: c.nama, slot: c.slot }); buang(S, c.id);
+    S.hari.pergi++; S.stat.pergi++; S.rep = clamp(S.rep - .22, 1, 5); catat(S, 'pergi', { id: c.id, nama: c.nama, slot: c.slot, tolak: tolak ? 1 : 0 }); buang(S, c.id);
   }
 
   function beli(S, k, n, darurat) {
@@ -303,11 +308,14 @@
     S.kas -= u.h; S.up[k] = S.day; return true;
   }
   function beliCabang(S) { if (S.cabang || S.kas < D.CABANG) return false; S.kas -= D.CABANG; S.cabang = S.day; return true; }
+  /* Tujuan menabung setelah kios sebelah terbeli. Hanya hiasan, tidak mengubah aturan. */
+  function hiasi(S) { const x = S.cabang && D.HIASAN[S.hias || 0]; if (!x || S.kas < x.h) return false; S.kas -= x.h; S.hias = (S.hias || 0) + 1; return true; }
 
   const dipegang = (S, c) => c.pegang && S.t - c.pegang < 6; // pemain baru saja menyentuh pesanan ini
   function operator(S, dt) {
     if (!S.opr.on) return; S.opr.cd -= dt; if (S.opr.cd > 0) return;
     if (S.opr.tugas === 'mesin') {
+      if (S.borong && S.borong.sisa > 0 && S.mesin.length < 2 && S.t < D.LAMA && (S.borong.diam = S.mesin[0].cid ? 0 : (S.borong.diam || 0) + dt) < 8) return; // satu-satunya mesin disisakan untuk borongan, kecuali dibiarkan kosong 8 detik
       const c = S.cust.filter(c => c.st === 'baru' && c.umur > 3 && !dipegang(S, c)).sort((a, b) => a.sabar - b.sabar)[0];
       if (c) {
         const r = cetakPasti(S, c, setelanOperator(S, c), 'opr');
@@ -335,7 +343,7 @@
         }
         const f = 1 + (S.rep - 3) * .13 + (S.up.plang ? .18 : 0) + Math.min(S.day - 1, 4) * .06;
         const cuaca = pagiIni(S, 'hujan') ? (S.t < 68 ? .6 : S.t < 130 ? 1.4 : 1) : pagiIni(S, 'pesaing') ? (pagiPilih(S) ? 1.15 : .75) : 1;
-        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7 }[S.day] || 1) * (.7 + rnd(S) * .6);
+        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7, 7: .85 }[S.day] || 1) * (.7 + rnd(S) * .6);
       }
       if (S.grup && S.grup.n && S.t >= S.grup.t && datang(S, null, S.grup)) { S.grup.n--; S.grup.t = S.t + S.grup.jeda; }
       if (S.luar && slotKosong(S) >= 0 && datang(S)) { // yang sudah lama menunggu di luar masuk dengan kesabaran yang sudah berkurang
@@ -363,7 +371,7 @@
       if (c.sabar <= 0) pergi(S, c);
     }
     operator(S, dt);
-    if (S.auto) for (const k of ['A4', 'F4']) if ((k === 'A4' || S.day >= 2) && S.stok[k] < 60 && S.kas >= D.STOK[k].h) { beli(S, k, 1); catat(S, 'stok', { jenis: k }); }
+    if (S.auto) for (const k of ['A4', 'F4']) if ((k === 'A4' || S.day >= 2) && S.stok[k] < (k === 'A4' && S.borong && S.borong.b > 60 ? S.borong.b : 60) && S.kas >= D.STOK[k].h) { beli(S, k, 1); catat(S, 'stok', { jenis: k }); }
     if (!buka && !S.cust.length && !S.mesin.some(m => m.cid === -1)) tutup(S);
   }
 
@@ -383,5 +391,5 @@
   const laba = S => masuk(S.hari) - keluar(S.hari);
   function besok(S) { if (S.fase !== 'tutup') return false; S.day++; S.fase = 'pagi'; S.t = 0; return true; }
 
-  return { baru, mulai, tick, cetak, lepasMacet, ulang, diskon, selesaiJilid, bayar, beli, naik, beliCabang, tutup, besok, harga, lembar, muka, target, masuk, keluar, laba, cari, bukaToner, pakaiToner, SLOT, rencana, siang, padam, terhalang, pagiIni, jawab, usir, cetakBorong, periksa, tawar, tenang, salahRate };
+  return { baru, mulai, tick, cetak, lepasMacet, ulang, diskon, selesaiJilid, bayar, beli, naik, beliCabang, hiasi, tutup, besok, harga, lembar, muka, target, masuk, keluar, laba, cari, bukaToner, pakaiToner, SLOT, rencana, siang, padam, terhalang, pagiIni, jawab, usir, cetakBorong, periksa, tawar, tenang, salahRate };
 });

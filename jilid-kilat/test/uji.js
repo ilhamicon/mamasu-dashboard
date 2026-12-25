@@ -19,4 +19,9 @@ uji('belanja malam masuk laporan hari berikutnya', () => { const S = Sim.baru(6)
 uji('operator jilid tetap bekerja setelah pemain menyetel pesanannya', () => { const S = Sim.baru(7); S.opr = { on: true, tugas: 'jilid', cd: 0 }; const c = pesan(S, { fin: 'staples', pegang: .01 }); Sim.cetak(S, 900, c); jalan(S, 14); assert.equal(c.st, 'periksa'); Sim.periksa(S, 900, !c.cacat); assert.equal(c.st, c.sendiri ? 'finishing' : 'bayar'); });
 uji('toner penuh tidak bisa dibeli', () => { const S = Sim.baru(8); S.toner = 200; const k = S.kas; assert.equal(Sim.beli(S, 'toner', 1), false); assert.equal(S.kas, k); });
 uji('kembalian kurang tidak menambah kesabaran', () => { const S = Sim.baru(3), c = pesan(S, {}); Object.assign(c, { st: 'bayar', total: 5000, bayar: 10000, sabar: .4 }); Sim.bayar(S, 900, 0); assert(c.sabar <= .4); });
+uji('kembalian kelebihan tidak dihitung rapi', () => { const S = Sim.baru(3), c = pesan(S, { st: 'bayar', total: 5000, bayar: 10000, atk: 0 }), r = Sim.bayar(S, 900, 5500); assert.deepEqual([r.rapi, r.tip, S.hari.rapi], [false, 0, 0]); });
+uji('operator memberi jalan untuk borongan di satu mesin, tetapi tidak menelantarkan pelanggan', () => {
+  const S = Sim.baru(3); S.day = 8; S.opr.on = true; pesan(S, { umur: 9, sabar: 200, max: 200 }); S.kj.siang = null; S.opr.cd = 0; S.borong = { sisa: 160, total: 160, u: 72000, b: 40 };
+  jalan(S, 6); assert.equal(S.cust[0].st, 'baru'); jalan(S, 6); assert.notEqual(S.cust[0].st, 'baru'); });
+uji('target terkunci setelah kios buka walau rencana besok sudah dibuat', () => { const S = main(4, 'biasa', 8).S; S.fase = 'pagi'; Sim.mulai(S); const g = Sim.target(S).n; Sim.tutup(S); Sim.rencana(S); assert.equal(Sim.target(S).n, g); });
 console.log(n + ' uji lulus');

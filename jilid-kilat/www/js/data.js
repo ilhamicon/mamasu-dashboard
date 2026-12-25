@@ -20,7 +20,7 @@
     { k: 'proposal', n: 'Proposal kegiatan', hal: [12, 24], rang: [2, 4], dari: 3, bolak: .3, fin: ['lakban'], alasan: ['mau cari sponsor', 'biar kelihatan niat', 'bendaharanya minta rapi'] },
     { k: 'kartu', n: 'Kartu peserta', hal: [1, 1], rang: [1, 4], dari: 4, fin: ['laminating'], alasan: ['biar nggak lecek', 'yang lama kehujanan', 'dipakai seminggu penuh'] },
     { k: 'brosur', n: 'Brosur acara', hal: [1, 2], rang: [6, 14], dari: 5, warna: 1, alasan: ['warnanya jangan pucat ya', 'mau dibagi di gerbang', 'desainnya begadang tiga malam'] },
-    { k: 'skripsi', n: 'Skripsi', hal: [40, 64], rang: [1, 2], dari: 6, bolak: .4, fin: ['hard'], alasan: ['akhirnya sampai bab lima', 'tanda tangannya sudah lengkap', 'jangan dibaca halaman persembahannya'] }
+    { k: 'skripsi', n: 'Skripsi', hal: [24, 36], rang: [1, 2], dari: 6, bolak: .4, fin: ['hard'], alasan: ['akhirnya sampai bab lima', 'tanda tangannya sudah lengkap', 'jangan dibaca halaman persembahannya'] }
   ];
   const SAPA = ['Kak, ', 'Permisi, ', 'Halo, ', 'Kak, tolong ', 'Misi Kak, ', 'Selamat siang, '];
   const NAMA = { p: ['Sari', 'Nadia', 'Putri', 'Laras', 'Wulan', 'Intan', 'Citra', 'Maya', 'Ayu', 'Tika'], l: ['Yoga', 'Rendra', 'Fajar', 'Bagas', 'Tegar', 'Rizal', 'Galih', 'Danu', 'Hendra', 'Joko'] };
@@ -49,7 +49,7 @@
         { t: 95, siapa: 'ratri', dok: 'Foto keluarga', hal: 1, rang: 4, warna: 1, fin: 'laminating', kata: '' }]
   };
   const PAGI = {
-    1: { j: 'Hari pertama', i: 'Kios fotokopi peninggalan Bude ini sudah lama tutup. Mesinnya masih hidup, kampus di seberang masih ramai. Baca nota, atur mesin, lalu beri kembalian yang pas.', b: 'Pelanggan pertama akan dipandu.' },
+    1: { j: 'Hari pertama', i: 'Kios fotokopi peninggalan Bude ini sudah lama tutup. Mesinnya masih hidup, kampus di seberang masih ramai. Baca nota, atur mesin, lalu beri kembalian yang pas.', b: 'Pelanggan pertama akan dipandu. Pesanan disebut rapi kalau tanpa salah dan tidak lama menunggu. Yang dilayani cepat memberi tip.' },
     2: { j: 'Kertas F4 dan staples', i: 'Hari ini ada pesanan surat ukuran F4 dan makalah yang harus distaples. Mesin tua ini juga mulai suka menelan kertas.', b: 'Kertas macet: tarik pelan. Terlalu cepat, sobek.' },
     3: { j: 'Bolak-balik dan jilid lakban', i: 'Cetak bolak-balik menghemat kertas, tapi salah setel berarti cetak ulang. Jilid lakban sudah bisa dikerjakan.', b: 'Pelanggan berpita merah sedang buru-buru dan memberi tip.' },
     4: { j: 'Laminating', i: 'Alat laminating Bude ketemu di lemari. Tahan tombolnya, lepas saat panasnya pas.', b: 'Kewalahan? Operator bisa dipekerjakan saat belanja malam. Ia cepat, tapi hasilnya perlu kamu periksa.' },
@@ -66,14 +66,21 @@
   const NAIK = [
     { k: 'kursi', n: 'Kursi tunggu', h: 60000, d: 'Pelanggan 15% lebih sabar.' },
     { k: 'qr', n: 'Bayar pakai kode QR', h: 50000, d: 'Sekitar 4 dari 10 pelanggan bayar pas, jadi antrean lebih cepat.' },
-    { k: 'plang', n: 'Plang lampu', h: 75000, d: 'Pelanggan datang 18% lebih sering. Pasang kalau antreanmu sering kosong.' },
+    { k: 'plang', n: 'Plang lampu', h: 75000, d: 'Kiosmu terlihat dari jauh. Lebih banyak yang mampir, dan sebagian pesanannya lebih besar.' },
     { k: 'kipas', n: 'Kipas angin', h: 90000, d: 'Pelanggan 20% lebih sabar.' },
-    { k: 'cat', n: 'Cat baru dan lampu hias', h: 120000, d: 'Tip untuk kerja rapi naik dua kali lipat.' },
+    { k: 'cat', n: 'Cat baru dan lampu hias', h: 120000, d: 'Tip biasa dan tip buru-buru naik dua kali lipat.' },
     { k: 'etalase', n: 'Etalase alat tulis', h: 150000, d: 'Hampir separuh pelanggan sekalian beli pulpen atau map.' },
     { k: 'cepat', n: 'Servis besar mesin', h: 220000, d: 'Mesin 60% lebih cepat dan jarang macet.' },
     { k: 'mesin2', n: 'Mesin kedua', h: 260000, d: 'Dua pesanan dicetak bersamaan.', dari: 3 }
   ];
   const CABANG = 1200000;
+  const HIASAN = [
+    { n: 'Pot bunga', h: 400000, d: 'Dua pot untuk teras kios sebelah.' },
+    { n: 'Papan menu', h: 600000, d: 'Daftar harga yang bisa dibaca dari jalan.' },
+    { n: 'Umbul-umbul', h: 800000, d: 'Sepasang, tinggi, dan terlihat dari gerbang kampus.' },
+    { n: 'Lampu neon BUKA', h: 1000000, d: 'Menyala di jendela kios sebelah.' },
+    { n: 'Bintang kios teladan', h: 1500000, d: 'Dipasang di sudut papan nama. Bude pasti bangga.' }
+  ];
   /* Kejadian harian. Satu kondisi pagi dan satu kejutan siang dipasangkan acak, jadi susunan hari jarang berulang.
      pilih[1] selalu pilihan yang diambil pemain secara sadar; pilih[0] berlaku bila pemain tidak memilih. */
   const PAGI_ACAK = {
@@ -84,12 +91,12 @@
   };
   const SIANG_ACAK = {
     lampu: { j: 'Listrik padam', i: 'Semua mesin mati. Menjilid dan menerima bayaran masih bisa.', pilih: ['Tunggu saja', 'Sewa genset'], h: 25000, d: ['Mesin mati 25 detik. Pelanggan sedikit lebih maklum.', 'Rp25.000. Mesin langsung hidup lagi.'] },
-    borongan: { j: 'Pesanan borongan', i: 'Panitia seminar butuh $n lembar A4 sebelum kios tutup.', pilih: ['Tolak', 'Terima'], h: 0, d: ['Tidak ada risiko.', 'Dibayar $u kalau selesai. Cetak 40 lembar tiap kali ada mesin kosong. Kalau gagal, nama baik turun.'] },
-    rombongan: { j: 'Satu kelas datang', i: 'Lima mahasiswa butuh dokumen yang sama persis, semuanya sekarang.', pilih: ['Minta bergiliran', 'Layani serentak'], h: 0, d: ['Datang satu per satu. Tanpa tip.', 'Masuk bersamaan. Tiap pesanan rapi memberi tip Rp3.000.'] },
+    borongan: { j: 'Pesanan borongan', i: 'Panitia seminar butuh $n lembar A4 sebelum kios tutup.', pilih: ['Tolak', 'Terima'], h: 0, d: ['Tidak ada risiko.', 'Dibayar $u kalau selesai. Kertasnya dari stokmu. Cetak $b lembar tiap kali ada mesin kosong. Kalau gagal, nama baik turun.'] },
+    rombongan: { j: 'Satu kelas datang', i: 'Lima mahasiswa butuh dokumen yang sama persis, semuanya sekarang.', pilih: ['Minta bergiliran', 'Layani serentak'], h: 0, d: ['Datang satu per satu. Tip seperti biasa.', 'Masuk bersamaan. Tiap pesanan rapi dapat tambahan tip Rp3.000.'] },
     kucing: { j: 'Kucing di atas mesin', i: 'Seekor kucing oranye tidur di mesin pertama karena hangat. Mesinnya tidak bisa dipakai.', pilih: ['Usir pelan-pelan', 'Beri ikan asin'], h: 5000, d: ['Gratis. Ketuk mesinnya 6 kali. Ia akan kembali.', 'Rp5.000. Kucingnya pindah dan tidak kembali hari ini.'] }
   };
   const STOK = { A4: { n: 'Kertas A4', isi: 100, h: 9000 }, F4: { n: 'Kertas F4', isi: 100, h: 11000 }, toner: { n: 'Toner', isi: 50, h: 30000 } };
   const UANG = [500, 1000, 2000, 5000, 10000, 20000, 50000];
-  const SEWA = 30000, UPAH = 30000, LAMA = 180;
-  return { HARGA, BAHAN, FIN, DOK, SAPA, NAMA, TOKOH, CERITA, PAGI, TARGET, NAIK, CABANG, PAGI_ACAK, SIANG_ACAK, STOK, UANG, SEWA, UPAH, LAMA };
+  const SEWA = 30000, UPAH = 15000, LAMA = 180;
+  return { HARGA, BAHAN, FIN, DOK, SAPA, NAMA, TOKOH, CERITA, PAGI, TARGET, NAIK, CABANG, HIASAN, PAGI_ACAK, SIANG_ACAK, STOK, UANG, SEWA, UPAH, LAMA };
 });

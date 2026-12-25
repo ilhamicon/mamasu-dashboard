@@ -12,7 +12,7 @@ function main(seed, jenis, hari, opsi = {}) {
       const dt = .1; S_.tick(S, dt); sibuk -= dt; if (++langkah > 9000) throw Error('hari tidak selesai, benih ' + seed);
       for (const k of ['kas', 'rep', 'toner', 't']) if (!Number.isFinite(S[k])) throw Error(k + ' bukan angka');
       if (S.stok.A4 < 0 || S.stok.F4 < 0) throw Error('stok minus');
-      const g = S_.siang(S); if (g && g.st === 'tanya') { if (!S_.jawab(S, acak() < .6)) S_.jawab(S, 0); sibuk = Math.max(sibuk, 0); }
+      const g = S_.siang(S); if (g && g.st === 'tanya') { const p = acak() < .6; if (!S_.jawab(S, g.k in (opsi.jawab || {}) ? opsi.jawab[g.k] : p)) S_.jawab(S, 0); sibuk = Math.max(sibuk, 0); }
       if (sibuk > 0) continue;
       if (aksi) { const a = aksi; aksi = null; if (!a.id || S_.cari(S, a.id)) a.f(); continue; }
       if (S.kucing && S.kucing.sisa > 0) { sibuk = 1.8 * J.f; aksi = { f() { while (S.kucing && S_.usir(S)); } }; continue; }
@@ -38,10 +38,10 @@ function main(seed, jenis, hari, opsi = {}) {
     const h = S.hari;
     if (opsi.periksa && Math.abs(S.kas - kasAwal - S_.laba(S)) > .5) throw Error(`kas tidak cocok, benih ${seed} hari ${S.day}: ${S.kas - kasAwal} vs ${S_.laba(S)}`);
     while (S.stok.A4 < 300 && S_.beli(S, 'A4', 1)); if (S.day >= 1) while (S.stok.F4 < 100 && S_.beli(S, 'F4', 1)); if (S.day >= 3) while (S.toner < 60 && S_.beli(S, 'toner', 1));
-    const beli = []; for (const k of URUT) if (!S.up[k] && S.kas > D.NAIK.find(u => u.k === k).h + 25000 && S_.naik(S, k)) beli.push(k);
+    const beli = []; for (const k of URUT) if (!S.up[k] && !(opsi.tanpa || []).includes(k) && S.kas > D.NAIK.find(u => u.k === k).h + 25000 && S_.naik(S, k)) beli.push(k);
     if (opsi.opr && S.day >= 3) { S.opr.on = true; S.opr.tugas = 'mesin'; }
     if (!S.cabang && S_.beliCabang(S)) beli.push('CABANG');
-    log.push({ ramai: +S.ramai.toFixed(2), kj: [S.kj.pagi, S.kj.siang].map(x => x ? x.k + x.pilih : '-').join('/'), tangkap: h.tangkap, lolos: h.lolos, d: S.day, layan: h.layan, pergi: h.pergi, urung: h.urung, rapi: h.rapi, masuk: S_.masuk(h), laba: S_.laba(S), kas: S.kas, rep: +S.rep.toFixed(1), beli: beli.join(',') });
+    log.push({ target: h.selesai, ramai: +S.ramai.toFixed(2), kj: [S.kj.pagi, S.kj.siang].map(x => x ? x.k + x.pilih : '-').join('/'), tangkap: h.tangkap, lolos: h.lolos, d: S.day, layan: h.layan, pergi: h.pergi, urung: h.urung, rapi: h.rapi, masuk: S_.masuk(h), laba: S_.laba(S), kas: S.kas, rep: +S.rep.toFixed(1), beli: beli.join(',') });
     S_.besok(S);
   }
   return { S, log };

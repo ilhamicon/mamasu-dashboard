@@ -2,6 +2,13 @@
 
 Prototipe game simulator kios fotokopi. Web dan Android memakai satu folder yang sama, `www/`. Tidak ada iklan, pembelian, atau data yang dikirim ke luar.
 
+## Aturan utama
+
+- **Satu pesanan**: setel mesin, cetak, jilid bila diminta, lalu beri kembalian. Kerja tanpa salah dan tanpa menunggu lama dihitung rapi dan diberi tip.
+- **Kejadian pagi** (hari 4, lalu mulai hari 6): hujan, kios pesaing, tanggal tua, atau mesin rewel. **Kejutan siang** (hari 3, lalu mulai hari 5): listrik padam, borongan, satu kelas datang, atau kucing di mesin. Hampir semuanya meminta satu pilihan.
+- **Operator** bekerja cepat tetapi salah di sekitar 3 dari 10 pesanan. Pemain memeriksa hasilnya. Tiap kesalahan yang tertangkap membuat operator lebih teliti, sampai 1 dari 10.
+- **Keramaian** naik kalau hampir semua pelanggan terlayani dan turun kalau banyak yang pergi. Mode santai mematikan tekanan waktu.
+
 ## Main di komputer
 
 Buka `www/index.html` di browser, atau `npm run web` lalu buka `http://localhost:8080`.
