@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jilid Kilat</title>
+<meta name="claude:search" content="Jilid Kilat, prototipe game simulator kios fotokopi di seberang kampus. Pemain membaca nota, menyetel mesin, menarik kertas macet, menjilid, memberi kembalian, lalu tutup kas dan memperbaiki kios. Tampilan kartun 2D cerah, layar tegak, bahasa Indonesia. Mirip game manajemen toko atau time management.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5fc9d6">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<main id="game">
+  <header id="hud">
+    <div class="waktu"><b id="hari">Hari 1</b><span id="jam">08.00</span></div>
+    <div class="uang"><b id="kas">Rp0</b><span id="rep" role="img"></span></div>
+    <button id="laju" class="bulat" aria-label="Kecepatan waktu">1x</button>
+    <button id="jeda" class="bulat" aria-label="Jeda dan pengaturan"></button>
+  </header>
+  <section id="adegan" aria-label="Meja depan kios">
+    <div id="luar"></div>
+    <div id="hias"></div>
+    <div id="antri"></div>
+    <div id="meja"></div>
+    <div id="kata" aria-live="polite"></div>
+    <div id="kabar" aria-live="polite"></div>
+  </section>
+  <section id="kerja" aria-label="Meja kerja">
+    <div id="alat"></div>
+    <div id="panel"></div>
+  </section>
+</main>
+<div id="layar" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/art.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/bunyi.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

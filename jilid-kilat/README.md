@@ -1,0 +1,41 @@
+# Jilid Kilat
+
+Prototipe game simulator kios fotokopi. Web dan Android memakai satu folder yang sama, `www/`. Tidak ada iklan, pembelian, atau data yang dikirim ke luar.
+
+## Main di komputer
+
+Buka `www/index.html` di browser, atau `npm run web` lalu buka `http://localhost:8080`.
+
+## Membuat APK
+
+Perlu Node 24, JDK 21, dan Android Studio dengan Android SDK 37.
+
+```
+npm install
+npx cap sync android
+npx cap open android      # lalu Run, atau:
+npm run android:apk       # hasil: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Setiap kali isi `www/` berubah, jalankan lagi `npx cap sync android`.
+
+## Susunan
+
+| Berkas | Isi |
+|---|---|
+| `www/js/data.js` | Harga, pesanan, tokoh, cerita, target, peningkatan |
+| `www/js/sim.js` | Aturan main, tanpa tampilan |
+| `www/js/ui.js` | Tampilan dan masukan |
+| `www/js/art.js`, `bunyi.js` | Gambar SVG dan suara, semuanya dibuat dari kode |
+| `www/js/platform.js` | Satu-satunya tempat yang membedakan web dan Android |
+| `test/` | `uji.js` aturan, `regresi-browser.js` tampilan, `takar.js` ekonomi, `main-browser.js` main otomatis |
+
+## Sebelum terbit di Play Store
+
+- Pastikan nama "Jilid Kilat" dan ID `id.jilidkilat.game` bebas dipakai. ID tidak bisa diganti setelah terbit.
+- Coba di beberapa HP Android sungguhan, terutama yang RAM-nya kecil.
+- Buat kunci tanda tangan sendiri dan simpan di luar repo.
+- Isi kebijakan privasi, formulir Data safety, dan rating konten.
+- Iklan dan pembelian dalam aplikasi belum ada.
+
+Font Lilita One dan Baloo 2 berlisensi OFL, teks lisensinya ada di `www/fonts/`.

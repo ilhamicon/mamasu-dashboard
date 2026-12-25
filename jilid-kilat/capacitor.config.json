@@ -1,0 +1,13 @@
+{
+  "appId": "id.jilidkilat.game",
+  "appName": "Jilid Kilat",
+  "webDir": "www",
+  "backgroundColor": "#5fc9d6",
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 87
+  },
+  "server": {
+    "errorPath": "usang.html"
+  }
+}

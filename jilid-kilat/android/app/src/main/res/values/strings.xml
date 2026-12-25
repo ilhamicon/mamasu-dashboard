@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jilid Kilat</string>
+    <string name="title_activity_main">Jilid Kilat</string>
+    <string name="package_name">id.jilidkilat.game</string>
+    <string name="custom_url_scheme">id.jilidkilat.game</string>
+</resources>
