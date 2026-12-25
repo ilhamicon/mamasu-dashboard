@@ -17,6 +17,8 @@ npx cap open android      # lalu Run, atau:
 npm run android:apk       # hasil: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+APK debug dan rilis sudah pernah dibangun dari proyek ini (target API 37, minimum Android 8). Isi `www/` sudah dicoba di Chromium desktop 87, 93, dan 113, tetapi APK-nya belum pernah dijalankan di HP sungguhan.
+
 Setiap kali isi `www/` berubah, jalankan lagi `npx cap sync android`.
 
 ## Susunan
