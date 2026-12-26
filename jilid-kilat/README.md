@@ -6,8 +6,8 @@ Prototipe game simulator kios fotokopi. Web dan Android memakai satu folder yang
 
 - **Satu pesanan**: setel mesin, cetak, jilid bila diminta, lalu beri kembalian. Kerja tanpa salah dan tanpa menunggu lama dihitung rapi dan diberi tip.
 - **Kejadian pagi** (hari 4, lalu mulai hari 6): hujan, kios pesaing, tanggal tua, atau mesin rewel. **Kejutan siang** (hari 3, lalu mulai hari 5): listrik padam, borongan, satu kelas datang, atau kucing di mesin. Hampir semuanya meminta satu pilihan.
-- **Operator** bekerja cepat tetapi salah di sekitar 3 dari 10 pesanan. Pemain memeriksa hasilnya. Tiap kesalahan yang tertangkap membuat operator lebih teliti, sampai 1 dari 10.
-- **Keramaian** naik kalau hampir semua pelanggan terlayani dan turun kalau banyak yang pergi. Mode santai mematikan tekanan waktu.
+- **Operator** bekerja cepat tetapi salah di sekitar 3 dari 10 cetakan atau 2 dari 10 jilid. Pesanan yang ia yakini benar langsung diteruskan (cetak 30%, jilid 70%, masing-masing naik 10% per tingkat), sisanya diperiksa pemain. Tiap kesalahan yang tertangkap membuatnya lebih teliti, sampai 1 dari 10. Setelah 3 dan 9 kesalahan tertangkap ia naik tingkat, dan upahnya (awalnya Rp10.000 per hari) naik Rp5.000. Upah menjilid separuhnya. Jilid cacat diulang tanpa biaya bahan. Menolak hasil yang sudah benar membuang bahan, membuat pelanggan kesal, dan menurunkan nama baik. Salah jumlah cukup ditambah atau disisihkan, tidak dicetak ulang semua.
+- **Keramaian** naik kalau hampir semua pelanggan terlayani dan turun kalau banyak yang pergi. Antrean yang sampai ke luar pintu menahan pengunjung baru, kecuali kios sudah ramai karena pemainnya cepat. Mode santai mematikan tekanan waktu, dan ditawarkan di tutup kas kalau minimal 3 pelanggan dan 20% pengunjung hilang.
 
 ## Main di komputer
 

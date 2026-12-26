@@ -23,7 +23,7 @@
       stat: { layan: 0, pergi: 0, urung: 0, rapi: 0, main: 0 }
     };
   }
-  function hariBaru() { return { cetak: 0, jilid: 0, tip: 0, atk: 0, hadiah: 0, stok: 0, bahan: 0, sewa: 0, upah: 0, lain: 0, tangkap: 0, lolos: 0, sisa: 0, layan: 0, rapi: 0, pergi: 0, urung: 0, buang: 0, lebih: 0, selesai: false }; }
+  function hariBaru() { return { cetak: 0, jilid: 0, tip: 0, atk: 0, hadiah: 0, stok: 0, bahan: 0, sewa: 0, upah: 0, lain: 0, tangkap: 0, lolos: 0, sendiri: 0, jaga: 0, penuh: 0, tolak: 0, sisa: 0, layan: 0, rapi: 0, pergi: 0, urung: 0, buang: 0, lebih: 0, selesai: false }; }
 
   // Setelah pekan pertama, target mengikuti rata-rata tiga hari terakhir, dan lebih ringan bila kejadian paginya memangkas pengunjung.
   // Dikunci saat kios buka (S.tg), karena rencana besok sudah dibuat ketika layar tutup kas tampil.
@@ -88,10 +88,10 @@
 
   /* Keramaian besok mengikuti hasil hari ini: naik kalau semua terlayani, turun kalau banyak yang pergi. */
   function sesuaikan(S) {
-    const h = S.hari, hilang = h.pergi + h.urung * .5, n = h.layan + hilang, lama = S.ramai; if (S.t < D.LAMA || n < 5) { S.arah = 0; return; }
+    const h = S.hari, hilang = h.pergi - h.tolak + h.urung * .5, n = h.layan + hilang, lama = S.ramai; if (S.t < D.LAMA || n < 5) { S.arah = 0; return; }
     const r = hilang / n, longgar = h.sisa / Math.max(1, h.layan);
-    const d = r > .2 ? -.35 : r > .1 ? -.22 : r > .05 ? -.08 : r > .02 ? 0 : longgar > .65 ? .2 : longgar > .5 ? .12 : .05;
-    S.ramai = clamp(S.ramai + d, .5, S.santai ? 1 : 2.6); S.arah = Math.sign(+(S.ramai - lama).toFixed(3));
+    const d = r > .16 ? -.35 : r > .08 ? -.22 : r > .04 ? -.08 : r > .02 ? 0 : longgar > .65 ? .2 : longgar > .5 ? .12 : .05;
+    S.ramai = clamp(S.ramai + d, .5, S.santai ? 1 : 3.2); S.arah = Math.sign(+(S.ramai - lama).toFixed(3));
   }
 
   function mulai(S) {
@@ -103,7 +103,7 @@
     const g = S.kj.siang; // kios yang sudah besar mendapat borongan yang juga besar, dengan harga grosir
     if (g && g.k === 'borongan' && !g.b) { g.b = 40; if (S.up.mesin2 && S.up.cepat) { g.b = 80; g.n = Math.round(g.n * 2.4 / 80) * 80; g.u = g.n * 220; } }
     if (S.kj.pagi && S.kj.pagi.pilih) { const h = D.PAGI_ACAK[S.kj.pagi.k].h || 0; S.kas -= h; S.hari.lain += h; }
-    if (S.opr.on) { S.kas -= D.UPAH; S.hari.upah = D.UPAH; }
+    if (S.opr.on) { S.hari.penuh = upahMesin(S); S.hari.upah = upah(S); S.kas -= S.hari.upah; }
   }
 
   function kalimat(S, c, alasan) {
@@ -179,7 +179,7 @@
     if (S.stok[o.kertas] < n) return { err: 'kertas', jenis: o.kertas, kurang: n - S.stok[o.kertas] };
     if (bukaToner(S) && S.toner < pakaiToner(o)) return { err: 'toner', kurang: pakaiToner(o) - S.toner };
     S.stok[o.kertas] -= n; if (bukaToner(S)) S.toner = Math.max(0, S.toner - pakaiToner(o));
-    c.opt = o; c.muka = muka(o); c.prog = 0; c.st = 'antre'; c.ralat = 0; c.pegang = 0; c.oleh = oleh || 0; c.tua = S.nid++;
+    c.opt = o; c.muka = muka(o); c.prog = 0; c.st = 'antre'; c.ralat = 0; c.pegang = 0; c.oleh = oleh || 0; c.tambah = 0; c.tua = S.nid++;
     c.salah = (o.rang !== c.rang || o.kertas !== c.kertas || o.sisi !== c.sisi || o.warna !== c.warna) ? 1 : 0;
     let p = S.day >= 2 && c.muka >= 8 ? (S.up.cepat ? .06 : .17) + (pagiIni(S, 'hujan') && !pagiPilih(S) ? .13 : 0) + (pagiIni(S, 'rewel') && !pagiPilih(S) ? .35 : 0) : 0;
     if (S.day >= 2 && !S.flag.macet && c.muka >= 8) { p = 1; S.flag.macet = 1; }
@@ -197,6 +197,7 @@
   function lepasMacet(S, id) { const c = cari(S, id); if (!c || c.st !== 'macet') return false; c.st = 'cetak'; c.macetDi = 0; catat(S, 'lepas', { id }); return true; }
 
   function lanjut(S, c) {
+    if (c.oleh && !c.salah && yakin(S, 0)) { c.oleh = 0; S.hari.sendiri++; }
     if (c.oleh) { c.st = 'periksa'; c.cek = 'cetak'; catat(S, 'periksa', { id: c.id }); }
     else if (c.salah) { c.st = 'salah'; catat(S, 'salah', { id: c.id }); }
     else if (c.fin) c.st = 'finishing';
@@ -215,17 +216,29 @@
     const c = cari(S, id); if (!c || c.st !== 'periksa') return null;
     const jilid = c.cek === 'jilid', cacat = !!(jilid ? c.cacat : c.salah);
     if (terima && cacat) { c.diskon = 1; S.hari.lolos++; S.rep = clamp(S.rep - .25, 1, 5); }
-    if (!terima && cacat) { S.hari.tangkap++; S.opr.ahli++; }
+    const lama = salahRate(S), tk = tingkat(S); if (!terima && cacat) { S.hari.tangkap++; S.opr.ahli++; }
+    if (!terima && !cacat) { c.meleset++; c.sabar = Math.min(c.sabar, Math.max(1, c.sabar - c.max * .3)); S.rep = clamp(S.rep - .1, 1, 5); } // menolak yang sudah benar membuat pelanggan kesal
     c.cek = 0; c.oleh = 0;
-    if (jilid) { c.cacat = 0; if (terima) keBayar(S, c); else { c.st = 'finishing'; c.hit = 0; c.sendiri = 1; } }
+    if (jilid) { c.cacat = 0; if (terima) keBayar(S, c); else {
+      const b = D.BAHAN[c.fin] * c.rang; c.lunas = 1; // jilid cacat dibongkar dan bahannya dipakai lagi
+      if (!cacat) { S.kas -= b; S.hari.bahan += b; }
+      c.st = 'finishing'; c.hit = 0; if (S.opr.on && S.opr.tugas === 'jilid') c.ulang = 1; else c.sendiri = 1; } } // operator membetulkan jilidnya sendiri
     else if (terima) { c.salah = 0; if (c.fin) c.st = 'finishing'; else keBayar(S, c); }
-    else { S.hari.buang += lembar(c.opt); c.st = 'baru'; c.salah = 0; cetakPasti(S, c, c, 0); }
-    catat(S, 'dicek', { cacat: cacat ? 1 : 0, terima: terima ? 1 : 0, nama: c.nama }); return { cacat, terima: !!terima };
+    else { // jumlah yang kurang cukup ditambah, yang lebih cukup disisihkan. Selain itu dicetak ulang semua.
+      const o = c.opt, perlu = c.rang, sama = o.kertas === c.kertas && o.sisi === c.sisi && o.warna === c.warna, kurang = sama ? perlu - o.rang : 0; c.salah = 0;
+      if (kurang < 0) { S.hari.buang += lembar({ ...o, rang: -kurang }); c.opt = { ...o, rang: perlu }; if (c.fin) c.st = 'finishing'; else keBayar(S, c); }
+      else { if (!kurang) S.hari.buang += lembar(o); c.st = 'baru'; c.rang = kurang || perlu; cetakPasti(S, c, c, 0); c.rang = perlu; c.opt.rang = perlu; c.tambah = kurang; }
+    }
+    catat(S, 'dicek', { cacat: cacat ? 1 : 0, terima: terima ? 1 : 0, nama: c.nama, teliti: salahRate(S) < lama || tingkat(S) > tk ? 1 : 0 }); return { cacat, terima: !!terima };
   }
-  const salahRate = S => Math.max(.1, .3 - S.opr.ahli * .02); // operator belajar dari kesalahan yang kamu tangkap
+  const salahRate = S => Math.max(.1, (S.opr.tugas === 'jilid' ? .2 : .3) - S.opr.ahli * .02); // operator belajar dari kesalahan yang kamu tangkap
+  /* Makin banyak kesalahan yang tertangkap, makin banyak pesanan benar yang ia teruskan sendiri tanpa diperiksa. Upahnya ikut naik. */
+  const tingkat = S => S.opr.ahli >= 9 ? 2 : S.opr.ahli >= 3 ? 1 : 0;
+  const yakin = (S, jilid) => rnd(S) < (jilid ? .7 : .3) + tingkat(S) * .1; // jilid lebih mudah dinilai sendiri daripada setelan mesin
+  const upahMesin = S => D.UPAH + tingkat(S) * 5000, upah = S => upahMesin(S) / (S.opr.tugas === 'jilid' ? 2 : 1); // menjilid lebih ringan. Sekali menjaga mesin di hari itu, upahnya penuh
   function setelanOperator(S, c) {
     const o = { hal: c.hal, rang: c.rang, kertas: c.kertas, sisi: c.sisi, warna: c.warna }; if (rnd(S) >= salahRate(S)) return o;
-    const b = ['rang', 'kertas']; if (c.hal > 1) b.push('sisi'); if (S.day >= 5 && !c.warna && c.hal * c.rang <= 40) b.push('warna'); if (c.warna) b.push('warna');
+    const b = ['rang', 'rang', 'kertas']; if (c.hal > 1) b.push('sisi'); if (S.day >= 5 && !c.warna && c.hal * c.rang <= 40) b.push('warna'); if (c.warna) b.push('warna');
     const k = pilih(S, b);
     if (k === 'rang') o.rang = c.rang > 1 && rnd(S) < .5 ? c.rang - 1 : c.rang + 1;
     if (k === 'kertas') o.kertas = c.kertas === 'A4' ? 'F4' : 'A4';
@@ -242,7 +255,7 @@
 
   function selesaiJilid(S, id, meleset) {
     const c = cari(S, id); if (!c || c.st !== 'finishing') return false;
-    c.meleset += meleset | 0; const b = D.BAHAN[c.fin] * c.rang; S.kas -= b; S.hari.bahan += b; keBayar(S, c); return true;
+    c.meleset += meleset | 0; const b = c.lunas ? 0 : D.BAHAN[c.fin] * c.rang; S.kas -= b; S.hari.bahan += b; keBayar(S, c); return true;
   }
   function keBayar(S, c) {
     const h = harga(c); c.total = c.diskon ? Math.ceil(h.total / 2 / 500) * 500 : h.total;
@@ -291,7 +304,7 @@
   function pergi(S, c, tolak) { // tolak = batal karena tawarannya ditolak, bukan karena kehabisan sabar
     if (c.opt) S.hari.buang += lembar(c.opt);
     if (c.sidang) S.flag.ratri = 'undur';
-    S.hari.pergi++; S.stat.pergi++; S.rep = clamp(S.rep - .22, 1, 5); catat(S, 'pergi', { id: c.id, nama: c.nama, slot: c.slot, tolak: tolak ? 1 : 0 }); buang(S, c.id);
+    S.hari.pergi++; S.hari.tolak += tolak ? 1 : 0; S.stat.pergi++; S.rep = clamp(S.rep - .22, 1, 5); catat(S, 'pergi', { id: c.id, nama: c.nama, slot: c.slot, tolak: tolak ? 1 : 0 }); buang(S, c.id);
   }
 
   function beli(S, k, n, darurat) {
@@ -315,6 +328,7 @@
   function operator(S, dt) {
     if (!S.opr.on) return; S.opr.cd -= dt; if (S.opr.cd > 0) return;
     if (S.opr.tugas === 'mesin') {
+      if (!S.hari.jaga) { S.hari.jaga = 1; const k = Math.max(0, S.hari.penuh - S.hari.upah); S.kas -= k; S.hari.upah += k; } // dipindah dari menjilid: upahnya digenapkan
       if (S.borong && S.borong.sisa > 0 && S.mesin.length < 2 && S.t < D.LAMA && (S.borong.diam = S.mesin[0].cid ? 0 : (S.borong.diam || 0) + dt) < 8) return; // satu-satunya mesin disisakan untuk borongan, kecuali dibiarkan kosong 8 detik
       const c = S.cust.filter(c => c.st === 'baru' && c.umur > 3 && !dipegang(S, c)).sort((a, b) => a.sabar - b.sabar)[0];
       if (c) {
@@ -322,7 +336,7 @@
         if (r.ok) catat(S, 'opr', { id: c.id }); S.opr.cd = r.ok ? 5 : 2; }
     } else {
       const c = S.cust.filter(c => c.st === 'finishing' && !c.sendiri && !dipegang(S, c)).sort((a, b) => a.sabar - b.sabar)[0];
-      if (c) { const b = D.BAHAN[c.fin] * c.rang; S.kas -= b; S.hari.bahan += b; c.cacat = rnd(S) < salahRate(S) ? 1 : 0; c.st = 'periksa'; c.cek = 'jilid'; catat(S, 'periksa', { id: c.id }); catat(S, 'opr', { id: c.id }); S.opr.cd = 5; }
+      if (c) { const b = c.lunas ? 0 : D.BAHAN[c.fin] * c.rang; S.kas -= b; S.hari.bahan += b; c.cacat = !c.ulang && rnd(S) < salahRate(S) ? 1 : 0; catat(S, 'opr', { id: c.id }); if (c.ulang || (!c.cacat && yakin(S, 1))) { S.hari.sendiri += c.ulang ? 0 : 1; keBayar(S, c); } else { c.st = 'periksa'; c.cek = 'jilid'; catat(S, 'periksa', { id: c.id }); } S.opr.cd = 3; }
     }
   }
 
@@ -343,7 +357,7 @@
         }
         const f = 1 + (S.rep - 3) * .13 + (S.up.plang ? .18 : 0) + Math.min(S.day - 1, 4) * .06;
         const cuaca = pagiIni(S, 'hujan') ? (S.t < 68 ? .6 : S.t < 130 ? 1.4 : 1) : pagiIni(S, 'pesaing') ? (pagiPilih(S) ? 1.15 : .75) : 1;
-        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7, 7: .85 }[S.day] || 1) * (.7 + rnd(S) * .6);
+        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7, 7: .85 }[S.day] || 1) * (.7 + rnd(S) * .6) * (1 + S.luar * 2 / 3 * clamp((1.6 - S.ramai) / .6, 0, 1)); // antrean sampai ke luar menahan pengunjung baru, kecuali kios sudah ramai karena pemainnya cepat
       }
       if (S.grup && S.grup.n && S.t >= S.grup.t && datang(S, null, S.grup)) { S.grup.n--; S.grup.t = S.t + S.grup.jeda; }
       if (S.luar && slotKosong(S) >= 0 && datang(S)) { // yang sudah lama menunggu di luar masuk dengan kesabaran yang sudah berkurang
@@ -391,5 +405,5 @@
   const laba = S => masuk(S.hari) - keluar(S.hari);
   function besok(S) { if (S.fase !== 'tutup') return false; S.day++; S.fase = 'pagi'; S.t = 0; return true; }
 
-  return { baru, mulai, tick, cetak, lepasMacet, ulang, diskon, selesaiJilid, bayar, beli, naik, beliCabang, hiasi, tutup, besok, harga, lembar, muka, target, masuk, keluar, laba, cari, bukaToner, pakaiToner, SLOT, rencana, siang, padam, terhalang, pagiIni, jawab, usir, cetakBorong, periksa, tawar, tenang, salahRate };
+  return { baru, mulai, tick, cetak, lepasMacet, ulang, diskon, selesaiJilid, bayar, beli, naik, beliCabang, hiasi, tutup, besok, harga, lembar, muka, target, masuk, keluar, laba, cari, bukaToner, pakaiToner, SLOT, rencana, siang, padam, terhalang, pagiIni, jawab, usir, cetakBorong, periksa, tawar, tenang, salahRate, tingkat, upah };
 });

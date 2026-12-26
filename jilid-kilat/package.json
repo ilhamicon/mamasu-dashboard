@@ -1,6 +1,6 @@
 {
   "name": "jilid-kilat",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Simulator kios fotokopi. Web dan Android dari satu folder www.",
   "scripts": {
