@@ -125,6 +125,7 @@
     };
   }
 
+  const lengang = S => clamp((1.6 - S.ramai) / .6, 0, 1); // 1 di kios yang belum ramai, 0 di kios yang ramai karena pemainnya cepat
   function sabarDasar(S, buru) {
     let p = 78 * (1 + (S.up.kursi ? .15 : 0) + (S.up.kipas ? .2 : 0)) * (1 + (S.rep - 3) * .04);
     if (S.day <= 4) p *= [1.15, 1.2, 1.25, 1.1][S.day - 1]; // hari-hari yang mengenalkan mekanik baru
@@ -162,7 +163,8 @@
       c.kata = kalimat(S, c, c.buru ? pilih(S, ['Bisa cepat? Kelasnya sudah mulai', 'Ojeknya sudah nunggu', 'Lima menit lagi dikumpul']) : a);
       if (!grup && S.day >= 5 && rnd(S) < .16 && c.rang < 20) c.ralat = 4 + rnd(S) * 5;
     }
-    c.id = S.nid++; c.slot = slot; c.st = 'baru'; c.max = c.sabar = sabarDasar(S, c.buru); c.umur = 0; c.salah = 0; c.meleset = 0; c.tua = 0;
+    c.id = S.nid++; c.slot = slot; c.st = 'baru'; c.max = c.sabar = sabarDasar(S, c.buru) + Math.max(0, c.hal * c.rang - 20) * .3 + (c.fin === 'hard' ? 10 : 0); // yang pesanannya tebal tahu harus menunggu lebih lama
+    c.umur = 0; c.salah = 0; c.meleset = 0; c.tua = 0;
     S.cust.push(c); catat(S, 'datang', { id: c.id });
     return true;
   }
@@ -350,14 +352,15 @@
     if (S.kucing && !S.kucing.sisa && S.kucing.lagi && buka && S.t >= S.kucing.t) { S.kucing.sisa = 6; S.kucing.lagi--; catat(S, 'kucing'); }
     if (buka) {
       const x = S.cerita[0]; if (x && S.t >= x.t && datang(S, x)) S.cerita.shift();
-      S.next -= dt; if (!S.cust.length) S.next = Math.min(S.next, 3); // kios tidak dibiarkan kosong lama
+      S.next -= dt * (S.grup && S.grup.n ? 1 - .6 * lengang(S) : 1); // satu kelas memenuhi kios, pengunjung lain menunggu dulu
+      if (!S.cust.length) S.next = Math.min(S.next, 3); // kios tidak dibiarkan kosong lama
       if (S.next <= 0) {
         if (!datang(S)) { // tempat penuh: menunggu di luar, dan kalau di luar juga penuh, urung masuk
           if (S.luar < 3 || S.santai) { if (S.luar >= 3) S.luarT.shift(), S.luar--; S.luar++; S.luarT.push(S.t); } else { S.hari.urung++; S.stat.urung++; S.rep = clamp(S.rep - .05, 1, 5); catat(S, 'urung'); }
         }
         const f = 1 + (S.rep - 3) * .13 + (S.up.plang ? .18 : 0) + Math.min(S.day - 1, 4) * .06;
         const cuaca = pagiIni(S, 'hujan') ? (S.t < 68 ? .6 : S.t < 130 ? 1.4 : 1) : pagiIni(S, 'pesaing') ? (pagiPilih(S) ? 1.15 : .75) : 1;
-        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7, 7: .85 }[S.day] || 1) * (.7 + rnd(S) * .6) * (1 + S.luar * 2 / 3 * clamp((1.6 - S.ramai) / .6, 0, 1)); // antrean sampai ke luar menahan pengunjung baru, kecuali kios sudah ramai karena pemainnya cepat
+        S.next = (S.day === 1 ? 18 : 17) / f / S.ramai / cuaca / ({ 2: .85, 3: .65, 4: .75, 5: .85, 6: .7, 7: .85 }[S.day] || 1) * (.7 + rnd(S) * .6) * (1 + S.luar * 2 / 3 * lengang(S)); // antrean sampai ke luar menahan pengunjung baru, kecuali kios sudah ramai karena pemainnya cepat
       }
       if (S.grup && S.grup.n && S.t >= S.grup.t && datang(S, null, S.grup)) { S.grup.n--; S.grup.t = S.t + S.grup.jeda; }
       if (S.luar && slotKosong(S) >= 0 && datang(S)) { // yang sudah lama menunggu di luar masuk dengan kesabaran yang sudah berkurang
@@ -381,7 +384,7 @@
     for (const c of S.cust.slice()) {
       c.umur += dt;
       if (c.ralat && c.st === 'baru') { c.ralat -= dt; if (c.ralat <= 0) { c.ralat = 0; c.lama = c.rang; c.rang += int(S, 1, 3); c.kata = 'Eh, maaf Kak. Jadinya ' + c.rang + ' rangkap, bukan ' + c.lama + '.'; catat(S, 'ralat', { id: c.id }); } }
-      c.sabar -= dt * (c.st === 'cetak' || c.st === 'antre' ? .45 : 1) * (padam(S) ? .6 : 1);
+      c.sabar -= dt * (c.st === 'cetak' || c.st === 'antre' ? .45 : c.st === 'bayar' ? .5 : 1) * (padam(S) ? .6 : 1);
       if (c.sabar <= 0) pergi(S, c);
     }
     operator(S, dt);
